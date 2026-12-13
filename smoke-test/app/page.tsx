@@ -8,7 +8,6 @@ import { analyze, type Analysis, type Stat } from '@/lib/detect';
 import { DEFAULT_ROI, Probe, type Roi } from '@/lib/probe';
 import { allCalls, deleteCall, downloadJson, saveCall, type CallLog } from '@/lib/store';
 
-type Config = 'haiku' | 'opus';
 type Phase = 'idle' | 'creating' | 'waiting' | 'live' | 'ended';
 
 interface Started {
@@ -27,7 +26,7 @@ const fmtStat = (s: Stat) => (s.n ? `${fmt(s.median)} median · ${fmt(s.p90)} p9
 
 export default function Home() {
   const [passcode, setPasscode] = useState('');
-  const [config, setConfig] = useState<Config>('haiku');
+  const [model, setModel] = useState<string | null>(null);
   const [headphones, setHeadphones] = useState(true);
   const [phase, setPhase] = useState<Phase>('idle');
   const [status, setStatus] = useState('');
@@ -169,10 +168,10 @@ export default function Home() {
     const probe = new Probe(ctx, roi);
     probeRef.current = probe;
     const clickedAt = performance.now();
-    probe.mark('click_start', { config });
+    probe.mark('click_start');
     logRef.current = {
-      id: `${new Date().toISOString()}-${config}`,
-      config,
+      id: new Date().toISOString(),
+      config: 'pending',
       startedAtIso: new Date().toISOString(),
       clickedAt,
       roi,
@@ -188,13 +187,16 @@ export default function Home() {
       const res = await fetch('/api/session', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ passcode, config }),
+        body: JSON.stringify({ passcode }),
       });
       const body = await res.json();
       if (!res.ok) throw new Error(body.error ?? `HTTP ${res.status}`);
       sessionIdRef.current = body.sessionId;
+      setModel(body.config);
       probe.mark('session_created', body.server);
       Object.assign(logRef.current, {
+        id: `${logRef.current!.startedAtIso}-${body.config}`,
+        config: body.config,
         runwaySessionId: body.sessionId,
         agentId: body.agentId,
         server: { ...body.server, maxDurationApplied: body.maxDurationApplied },
@@ -266,7 +268,8 @@ export default function Home() {
     <main className="page">
       <h1>Professor Alan · smoke test</h1>
       <p className="muted">
-        ElevenLabs agent ({config === 'haiku' ? 'Claude Haiku' : 'Claude Opus'}) speaking through a Runway Character.
+        ElevenLabs agent{model ? ` (${model})` : ''} speaking through a Runway Character. To compare models, switch the
+        agent&apos;s LLM in ElevenLabs between batches of calls; each call records the model it ran on.
         Use headphones, keep this tab in front, and click Alan&apos;s mouth once to place the measuring box.
       </p>
 
@@ -276,12 +279,6 @@ export default function Home() {
           <input type="password" value={passcode} onChange={(e) => setPasscode(e.target.value)} disabled={busy} />
         </label>
         <fieldset disabled={busy}>
-          <label>
-            <input type="radio" checked={config === 'haiku'} onChange={() => setConfig('haiku')} /> Haiku
-          </label>
-          <label>
-            <input type="radio" checked={config === 'opus'} onChange={() => setConfig('opus')} /> Opus
-          </label>
           <label>
             <input type="checkbox" checked={headphones} onChange={(e) => setHeadphones(e.target.checked)} /> Headphones on
           </label>

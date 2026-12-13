@@ -3,21 +3,32 @@ import { timingSafeEqual } from 'node:crypto';
 export const RUNWAY_API_VERSION = '2024-11-06';
 export const AVATAR_MODEL = 'gwm1_avatars';
 const DEFAULT_RUNWAY_BASE_URL = 'https://api.dev.runwayml.com';
+function elBase(): string {
+  return process.env.ELEVENLABS_API_BASE_URL || 'https://api.elevenlabs.io';
+}
 function elSignedUrlEndpoint(): string {
-  const base = process.env.ELEVENLABS_API_BASE_URL || 'https://api.elevenlabs.io';
-  return `${base}/v1/convai/conversation/get-signed-url`;
+  return `${elBase()}/v1/convai/conversation/get-signed-url`;
 }
 
-/** The two agent configs under test. Both agents are identical except for the LLM. */
-export const CONFIGS = {
-  haiku: 'ELEVENLABS_AGENT_ID_HAIKU',
-  opus: 'ELEVENLABS_AGENT_ID_OPUS',
-} as const;
-export type ConfigName = keyof typeof CONFIGS;
-
-export function isConfigName(v: unknown): v is ConfigName {
-  return typeof v === 'string' && Object.prototype.hasOwnProperty.call(CONFIGS, v);
+/**
+ * The model A/B runs on one agent: the LLM is switched in the ElevenLabs
+ * dashboard between batches of calls. Each call records the LLM the agent
+ * has at start, so results are labelled by what actually ran.
+ */
+export async function getAgentLlm(agentId: string): Promise<string> {
+  try {
+    const res = await fetch(`${elBase()}/v1/convai/agents/${encodeURIComponent(agentId)}`, {
+      headers: { 'xi-api-key': env('ELEVENLABS_API_KEY') },
+      cache: 'no-store',
+    });
+    if (!res.ok) return 'unknown';
+    const a = (await res.json()) as { conversation_config?: { agent?: { prompt?: { llm?: string } } } };
+    return a.conversation_config?.agent?.prompt?.llm ?? 'unknown';
+  } catch {
+    return 'unknown';
+  }
 }
+
 
 export class HttpError extends Error {
   constructor(public status: number, message: string) {

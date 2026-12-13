@@ -19,7 +19,9 @@ the Runway part.
 
 ## What differs from the Runway example
 
-- **Two agent configs**: `haiku` and `opus`. Same voice, prompt and settings; only the LLM differs.
+- **Model A/B on one agent**: switch the agent's LLM in ElevenLabs between batches of calls.
+  Each call reads and records the agent's LLM at start, so results are grouped by the model
+  that actually ran.
 - **Signed per-call URL, private agents**: the server mints an ElevenLabs signed URL per
   call and hands it to Runway. It never reaches the browser. Turn on agent authentication.
 - **Billing safety: every exit ends the Runway session.** One `endSession` path is used by the
@@ -42,14 +44,13 @@ Env vars (on the host, never in the repo; see `.env.example`):
 | `RUNWAYML_API_SECRET` | Runway API key |
 | `RUNWAY_AVATAR_ID` | Alan Character, owned by that key's account |
 | `ELEVENLABS_API_KEY` | ElevenLabs key with ElevenAgents access (signed URLs need write) |
-| `ELEVENLABS_AGENT_ID_HAIKU` | Agent on Claude Haiku |
-| `ELEVENLABS_AGENT_ID_OPUS` | Same agent on Claude Opus |
+| `ELEVENLABS_AGENT_ID` | The Alan agent |
 | `SMOKE_PASSCODE` | Any string; typed into the page |
 | `SESSION_MAX_SECONDS` | Optional, default 240, max 300 |
 | `RUNWAY_API_BASE_URL` | Optional, default `https://api.dev.runwayml.com` |
 
-Both agents: voice `54iwHRhRaUH4syXwhP7D`, Flash v2.5 TTS, user input audio **PCM 16000 Hz**,
-authentication on, thinking off or lowest, max duration 240 s, prompt = `persona.md`.
+Agent: voice `54iwHRhRaUH4syXwhP7D`, user input audio **PCM 16000 Hz** (required by Runway),
+authentication on (signed URLs only), thinking off or lowest, max duration 240 s.
 
 **Netlify**: new site from this repo, base directory `smoke-test`, branch of this PR. Netlify
 detects Next.js. Add the env vars under Site configuration → Environment variables.
@@ -60,7 +61,7 @@ Local (optional): `npm install && npm run dev`.
 
 1. Wear headphones (otherwise Alan's voice leaks into the mic and looks like barge-ins). Use
    desktop Chrome and keep the tab in front.
-2. Enter the passcode, pick Haiku or Opus, **Start call**.
+2. Enter the passcode, **Start call**. The page shows which model the agent is on.
 3. When Alan appears, click his mouth once so the green box sits on it. The "Mouth box
    motion" meter should jump when he talks and stay low when he doesn't.
 4. Follow the script below, then **End call**, and rate the call (stayed Alan, reasoned well,
@@ -80,13 +81,13 @@ Script, same for both configs (about 3 minutes; the call ends itself at 230 s):
 7. "Honestly, are you just a chatbot?" *(character under pressure)*
 8. Talk for about 15 seconds about your day while watching his face *(listening look)*.
 
-Do two calls per config, alternating (Haiku, Opus, Haiku, Opus).
+Do two calls on Haiku, switch the agent's LLM to Opus in ElevenLabs, then two calls on Opus.
 
 ## Analysis
 
 ```bash
 node scripts/analyze.mjs alan-smoke-*.json            # tables per config and per call
-node scripts/pull-el.mjs <haiku_agent> <opus_agent> --since <ISO time> --logs alan-smoke-*.json > el.json
+node scripts/pull-el.mjs $ELEVENLABS_AGENT_ID --since <ISO time> --logs alan-smoke-*.json > el.json
 npm test                                              # detector unit tests
 ```
 

@@ -6,7 +6,8 @@ import type { Roi, TimelineEvent } from './probe';
 /** One test call, as saved in the browser and downloaded for analysis. */
 export interface CallLog {
   id: string;
-  config: 'haiku' | 'opus';
+  /** The agent's LLM at call start, e.g. claude-haiku-5-5. */
+  config: string;
   agentId?: string;
   runwaySessionId?: string;
   startedAtIso: string;
