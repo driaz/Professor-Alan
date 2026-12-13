@@ -1,0 +1,4 @@
+# Netlify: set the site's base directory to smoke-test/.
+[build]
+  command = "npm run build"
+  publish = ".next"

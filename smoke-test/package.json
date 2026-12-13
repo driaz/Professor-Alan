@@ -1,0 +1,31 @@
+{
+  "name": "professor-alan-smoke-test",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test scripts/*.test.mjs",
+    "analyze": "node scripts/analyze.mjs",
+    "pull-el": "node scripts/pull-el.mjs"
+  },
+  "dependencies": {
+    "@livekit/components-react": "^2.9.19",
+    "@runwayml/avatars-react": "0.17.0",
+    "livekit-client": "^2.18.2",
+    "next": "^15.5.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "typescript": "^5.0.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

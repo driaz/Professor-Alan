@@ -1,0 +1,10 @@
+node_modules
+.next
+.env*.local
+.env
+next-env.d.ts
+*.tsbuildinfo
+logs/
+
+# Smoke-test app source (root rule ignores lib/ for Python builds)
+!lib/
