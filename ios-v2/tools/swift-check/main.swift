@@ -68,3 +68,26 @@ check(lv.mic == 0.1 && lv.agent == 0.1, "levels report latest readings")
 let none: Probe? = nil
 check((none?.levels ?? Levels()).mic == 0, "levels fallback has labels")
 print("ALL OK")
+
+// Framing: zoom 1 is aspect-fill; zoom < 1 shrinks from the fill size.
+let phone = CGSize(width: 390, height: 844)
+let fill = Framing.videoSize(container: phone, aspect: 1, zoom: 1)
+check(fill.width == 844 && fill.height == 844, "square video fills a tall phone by height")
+let out = Framing.videoSize(container: phone, aspect: 1, zoom: 0.82)
+check(abs(out.height - 692.08) < 0.01, "zoom 0.82 shrinks it to 82%")
+let wide = Framing.videoSize(container: CGSize(width: 1000, height: 400), aspect: 1, zoom: 1)
+check(wide.width == 1000, "a wide container fills by width")
+
+// Top edge colour of a flat cream NV12-style frame (Y=226, Cb=120, Cr=136, video range).
+var ly = [UInt8](repeating: 226, count: 64 * 64)
+let col = ly.withUnsafeBufferPointer { p in
+    topEdgeColor(luma: p.baseAddress!, width: 64, height: 64, stride: 64, fullRange: false) { _, _ in (120, 136) }
+}!
+check(col.r > col.g && col.g > col.b && col.r > 0.9, "cream comes out warm and light (\(col))")
+// Dark hair in the middle of the top edge must not darken the backdrop.
+for row in 0..<4 { for x in 20..<44 { ly[row * 64 + x] = 40 } }
+let col2 = ly.withUnsafeBufferPointer { p in
+    topEdgeColor(luma: p.baseAddress!, width: 64, height: 64, stride: 64, fullRange: false) { _, _ in (120, 136) }
+}!
+check(col2 == col, "hair in the middle of the top edge is ignored")
+print("FRAMING OK")

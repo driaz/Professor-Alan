@@ -39,6 +39,10 @@ final class CallController {
     private(set) var isMuted = false
     private(set) var llm: String?
     private(set) var endsAt: Date?
+    /// Width / height of Runway's video, once frames arrive.
+    private(set) var videoAspect: Double?
+    /// Colour of the video's top edge, painted above the zoomed-out avatar.
+    private(set) var backdrop: RGB?
     /// Finished calls from this app run, newest last (also saved to Documents/calls).
     private(set) var finishedLogs: [CallLog] = []
 
@@ -251,7 +255,9 @@ final class CallController {
         guard let probe else { return }
         if let video = pub.track as? RemoteVideoTrack, pub.source == .camera {
             if videoTrackWithProbe !== video {
-                let r = motionRenderer ?? MotionRenderer(probe: probe)
+                let r = motionRenderer ?? MotionRenderer(probe: probe) { [weak self] w, h, edge in
+                    Task { @MainActor in self?.noteFrameInfo(width: w, height: h, edge: edge) }
+                }
                 motionRenderer = r
                 videoTrackWithProbe?.remove(videoRenderer: r)
                 video.add(videoRenderer: r)
@@ -281,6 +287,14 @@ final class CallController {
             if let r = agentRenderer { audio.remove(audioRenderer: r) }
             agentAudioTrack = nil
         }
+    }
+
+    /// Updates framing inputs, only when they change enough to matter.
+    func noteFrameInfo(width: Int, height: Int, edge: RGB?) {
+        guard width > 0, height > 0 else { return }
+        let aspect = Double(width) / Double(height)
+        if videoAspect.map({ abs($0 - aspect) > 0.001 }) ?? true { videoAspect = aspect }
+        if let edge, !(backdrop?.isClose(to: edge) ?? false) { backdrop = edge }
     }
 
     func noteTranscript(who: String, text: String) {

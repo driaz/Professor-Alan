@@ -4,6 +4,8 @@ The app opens on Alan's portrait and starts the call straight away. Once the fir
 
 The old app in `iOS/` is untouched and still works as a reference.
 
+**Framing:** plain aspect-fill cropped Runway's frame at the sides, cutting off Alan's ears. The app now shows the video at 82% of fill size, pinned to the bottom of the screen. The strip above his head is painted in the video's own background colour (sampled from its top corners) and the video fades into it, so the screen still looks full. Pinch to adjust the zoom between 60% and 100%; the app remembers it. The default lives in `Framing.defaultZoom` (`Metrics/Framing.swift`).
+
 ## How it works
 
 ```

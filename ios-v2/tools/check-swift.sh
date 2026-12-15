@@ -5,7 +5,7 @@
 set -euo pipefail
 here="$(cd "$(dirname "$0")/.." && pwd)"
 out="$(mktemp -d)"
-files=(ProfessorAlan/Metrics/Detect.swift ProfessorAlan/Metrics/CallLog.swift ProfessorAlan/Metrics/MouthMotion.swift ProfessorAlan/Metrics/Probe.swift ProfessorAlan/Call/Backend.swift tools/swift-check/main.swift)
+files=(ProfessorAlan/Metrics/Detect.swift ProfessorAlan/Metrics/CallLog.swift ProfessorAlan/Metrics/MouthMotion.swift ProfessorAlan/Metrics/Framing.swift ProfessorAlan/Metrics/Probe.swift ProfessorAlan/Call/Backend.swift tools/swift-check/main.swift)
 if command -v swiftc >/dev/null; then
   (cd "$here" && swiftc -O -o "$out/check" "${files[@]}" && "$out/check" "$out/synthetic.json")
 else

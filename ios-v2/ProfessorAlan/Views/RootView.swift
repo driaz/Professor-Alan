@@ -17,8 +17,12 @@ struct RootView: View {
             Color.black.ignoresSafeArea()
 
             if let track = call.avatarVideo {
-                SwiftUIVideoView(track, layoutMode: .fill, isRendering: $call.isVideoRendering)
-                    .ignoresSafeArea()
+                AvatarStage(
+                    track: track,
+                    isRendering: $call.isVideoRendering,
+                    aspect: call.videoAspect,
+                    backdrop: call.backdrop
+                )
             }
 
             Image("AlanPortrait")
