@@ -1,0 +1,5 @@
+Config/Secrets.xcconfig
+xcuserdata/
+*.xcuserstate
+DerivedData/
+backend/node_modules/
