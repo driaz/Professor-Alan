@@ -63,4 +63,8 @@ DispatchQueue.concurrentPerform(iterations: 2000) { i in
 let snap = probe.snapshot()
 check(snap.samples.mic.v.count == 1000 && snap.samples.agent.v.count == 1000, "probe keeps all concurrent samples")
 check(snap.events.contains { $0.type == "first_agent_audio" }, "first_agent_audio marked once")
+let lv = probe.levels
+check(lv.mic == 0.1 && lv.agent == 0.1, "levels report latest readings")
+let none: Probe? = nil
+check((none?.levels ?? Levels()).mic == 0, "levels fallback has labels")
 print("ALL OK")

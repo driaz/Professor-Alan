@@ -74,7 +74,7 @@ struct MetricsOverlay: View {
     }
 
     @ViewBuilder private func levels() -> some View {
-        let l = call.probe?.levels ?? (0, 0, 0)
+        let l = call.probe?.levels ?? Levels()
         section("Live levels")
         meter("Mic", l.mic * 8)
         meter("Alan", l.agent * 8)

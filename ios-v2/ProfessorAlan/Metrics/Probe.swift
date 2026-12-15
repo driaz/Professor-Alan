@@ -1,5 +1,12 @@
 import Foundation
 
+/// Latest mic, avatar and mouth-motion readings, for the live meters.
+struct Levels: Sendable {
+    var mic = 0.0
+    var agent = 0.0
+    var motion = 0.0
+}
+
 /// Records what the phone hears and sees during a call on one clock:
 /// microphone level (after echo cancellation), avatar audio level, and mouth
 /// motion per video frame. Called from audio and video threads, so all state
@@ -15,8 +22,8 @@ final class Probe: @unchecked Sendable {
     private var _mic = 0.0, _agent = 0.0, _motion = 0.0
 
     /// Latest levels, for the live meters.
-    var levels: (mic: Double, agent: Double, motion: Double) {
-        lock.withLock { (_mic, _agent, _motion) }
+    var levels: Levels {
+        lock.withLock { Levels(mic: _mic, agent: _agent, motion: _motion) }
     }
 
     init(callId: String, headphones: Bool, device: String) {
