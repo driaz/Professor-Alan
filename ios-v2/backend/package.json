@@ -1,0 +1,19 @@
+{
+  "name": "professor-alan-v2-backend",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "node --test scripts/*.test.mts",
+    "live-check": "node scripts/live-check.mts"
+  },
+  "devDependencies": {
+    "@netlify/functions": "^7.0.0",
+    "@types/node": "^22.0.0",
+    "typescript": "^5.9.0"
+  },
+  "engines": {
+    "node": ">=22.18"
+  }
+}

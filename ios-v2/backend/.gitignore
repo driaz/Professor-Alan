@@ -1,0 +1,5 @@
+node_modules/
+.env
+.netlify/
+# The repo root .gitignore ignores every lib/ folder; this one holds source.
+!lib/

@@ -1,0 +1,7 @@
+// Shared build settings. Your own values go in Secrets.xcconfig next to this
+// file (copy Secrets.example.xcconfig). It is gitignored and optional, so the
+// project still opens without it; the app then shows a setup message.
+BACKEND_HOST =
+APP_PASSCODE =
+DEVELOPMENT_TEAM = 34WTSH7K75
+#include? "Secrets.xcconfig"

@@ -1,0 +1,12 @@
+# Netlify site for Professor Alan v2. In the Netlify UI set Base directory to
+# ios-v2/backend; everything else comes from this file.
+[build]
+  command = "npm run typecheck"
+  publish = "public"
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
+
+[build.environment]
+  NODE_VERSION = "22"
